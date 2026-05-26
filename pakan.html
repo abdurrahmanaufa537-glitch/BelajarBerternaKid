@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pakan & Nutrisi - PFH</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="main-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-home"></i> PFH</h2>
+                <button class="sidebar-close" onclick="toggleSidebar()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-link">
+                    <i class="fas fa-home"></i> Beranda
+                </a>
+                <a href="kelola-ternak.html" class="nav-link">
+                    <i class="fas fa-sheep"></i> Kelola Ternak
+                </a>
+                <a href="kesehatan.html" class="nav-link">
+                    <i class="fas fa-heart-pulse"></i> Kesehatan
+                </a>
+                <a href="pakan.html" class="nav-link active">
+                    <i class="fas fa-leaf"></i> Pakan & Nutrisi
+                </a>
+                <a href="laporan.html" class="nav-link">
+                    <i class="fas fa-chart-line"></i> Laporan
+                </a>
+            </nav>
+        </aside>
+
+        <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+        <div class="main-content">
+            <header class="header-desktop">
+                <button class="menu-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1>Pakan & Nutrisi</h1>
+                <div class="notification">
+                    <i class="fas fa-bell"></i>
+                </div>
+            </header>
+
+            <div class="container page-content">
+                <div class="page-header">
+                    <h2><i class="fas fa-leaf"></i> Manajemen Pakan</h2>
+                    <button class="btn-primary" onclick="openAddModal()">
+                        <i class="fas fa-plus"></i> Tambah Pakan
+                    </button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-bag"></i>
+                        </div>
+                        <div>
+                            <p class="stat-label">Total Stok</p>
+                            <p class="stat-value" id="totalStok">0 kg</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-cubes"></i>
+                        </div>
+                        <div>
+                            <p class="stat-label">Jenis Pakan</p>
+                            <p class="stat-value" id="jenisPakan">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-money-bill"></i>
+                        </div>
+                        <div>
+                            <p class="stat-label">Nilai Total</p>
+                            <p class="stat-value" id="nilaiTotal">Rp 0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nama Pakan</th>
+                                <th>Jenis</th>
+                                <th>Stok</th>
+                                <th>Harga/Kg</th>
+                                <th>Total Nilai</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pakanBody"></tbody>
+                    </table>
+                </div>
+
+                <nav class="bottom-nav">
+                    <a href="kesehatan.html" class="nav-item">
+                        <i class="fas fa-heart-pulse"></i>
+                        <p>Kesehatan</p>
+                    </a>
+                    <div class="nav-item-spacer"></div>
+                    <a href="laporan.html" class="nav-item">
+                        <i class="fas fa-chart-line"></i>
+                        <p>Laporan</p>
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Pakan -->
+    <div id="pakanModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Tambah Pakan</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="pakanForm" onsubmit="savePakan(event)">
+                <div class="form-group">
+                    <label>Nama Pakan</label>
+                    <input type="text" id="nama" placeholder="Contoh: Rumput Segar" required>
+                </div>
+                <div class="form-group">
+                    <label>Jenis</label>
+                    <select id="jenis" required>
+                        <option value="">Pilih Jenis</option>
+                        <option value="Rumput">Rumput</option>
+                        <option value="Konsentrat">Konsentrat</option>
+                        <option value="Jerami">Jerami</option>
+                        <option value="Silase">Silase</option>
+                        <option value="Suplemen">Suplemen</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Stok (kg)</label>
+                        <input type="number" id="stok" placeholder="500" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Harga/Kg</label>
+                        <input type="number" id="harga" placeholder="5000" required>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal()">Batal</button>
+                    <button type="submit" class="btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let editingId = null;
+
+        function loadPakan() {
+            const data = app.getData();
+            const tbody = document.getElementById('pakanBody');
+            tbody.innerHTML = '';
+
+            const stats = app.getPakanStats();
+            document.getElementById('totalStok').textContent = stats.totalStok.toLocaleString('id-ID') + ' kg';
+            document.getElementById('jenisPakan').textContent = stats.jumlahJenis;
+            document.getElementById('nilaiTotal').textContent = formatCurrency(stats.nilaiTotal);
+
+            (data.pakan || []).forEach(p => {
+                const totalNilai = p.stok * p.harga;
+                const row = `
+                    <tr>
+                        <td>${p.nama}</td>
+                        <td>${p.jenis}</td>
+                        <td>${p.stok.toLocaleString('id-ID')} kg</td>
+                        <td>${formatCurrency(p.harga)}</td>
+                        <td>${formatCurrency(totalNilai)}</td>
+                        <td>
+                            <button class="btn-small" onclick="editPakan(${p.id})"><i class="fas fa-edit"></i></button>
+                            <button class="btn-small btn-danger" onclick="deletePakan(${p.id})"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function openAddModal() {
+            editingId = null;
+            document.getElementById('modalTitle').textContent = 'Tambah Pakan';
+            document.getElementById('pakanForm').reset();
+            document.getElementById('pakanModal').style.display = 'flex';
+        }
+
+        function editPakan(id) {
+            const data = app.getData();
+            const pakan = data.pakan.find(p => p.id === id);
+            if (!pakan) return;
+
+            editingId = id;
+            document.getElementById('modalTitle').textContent = 'Edit Pakan';
+            document.getElementById('nama').value = pakan.nama;
+            document.getElementById('jenis').value = pakan.jenis;
+            document.getElementById('stok').value = pakan.stok;
+            document.getElementById('harga').value = pakan.harga;
+            document.getElementById('pakanModal').style.display = 'flex';
+        }
+
+        function savePakan(event) {
+            event.preventDefault();
+
+            const pakanData = {
+                nama: document.getElementById('nama').value,
+                jenis: document.getElementById('jenis').value,
+                stok: parseInt(document.getElementById('stok').value),
+                harga: parseInt(document.getElementById('harga').value),
+                satuan: 'kg'
+            };
+
+            if (editingId) {
+                app.updatePakan(editingId, pakanData);
+            } else {
+                app.addPakan(pakanData);
+            }
+
+            closeModal();
+            loadPakan();
+        }
+
+        function deletePakan(id) {
+            if (confirm('Yakin ingin menghapus pakan ini?')) {
+                app.deletePakan(id);
+                loadPakan();
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('pakanModal').style.display = 'none';
+            document.getElementById('pakanForm').reset();
+        }
+
+        document.addEventListener('DOMContentLoaded', loadPakan);
+    </script>
+</body>
+</html>

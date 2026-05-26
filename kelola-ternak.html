@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Ternak - PFH</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="main-wrapper">
+        <!-- Sidebar Desktop -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-home"></i> PFH</h2>
+                <button class="sidebar-close" onclick="toggleSidebar()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-link">
+                    <i class="fas fa-home"></i> Beranda
+                </a>
+                <a href="kelola-ternak.html" class="nav-link active">
+                    <i class="fas fa-sheep"></i> Kelola Ternak
+                </a>
+                <a href="kesehatan.html" class="nav-link">
+                    <i class="fas fa-heart-pulse"></i> Kesehatan
+                </a>
+                <a href="pakan.html" class="nav-link">
+                    <i class="fas fa-leaf"></i> Pakan & Nutrisi
+                </a>
+                <a href="laporan.html" class="nav-link">
+                    <i class="fas fa-chart-line"></i> Laporan
+                </a>
+            </nav>
+        </aside>
+
+        <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+        <div class="main-content">
+            <header class="header-desktop">
+                <button class="menu-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1>Kelola Ternak</h1>
+                <div class="notification">
+                    <i class="fas fa-bell"></i>
+                </div>
+            </header>
+
+            <div class="container page-content">
+                <div class="page-header">
+                    <h2><i class="fas fa-sheep"></i> Kelola Ternak</h2>
+                    <button class="btn-primary" onclick="openAddModal()">
+                        <i class="fas fa-plus"></i> Tambah Ternak
+                    </button>
+                </div>
+
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchTernak" placeholder="Cari nama ternak..." onkeyup="filterTernak()">
+                </div>
+
+                <!-- Tabs -->
+                <div class="tabs">
+                    <button class="tab-button active" onclick="switchTab('data')">📋 Data Ternak</button>
+                    <button class="tab-button" onclick="switchTab('reproduksi')">👶 Reproduksi</button>
+                    <button class="tab-button" onclick="switchTab('riwayat')">📊 Riwayat</button>
+                </div>
+
+                <!-- Tab 1: Data Ternak -->
+                <div id="dataTab" class="tab-content active">
+                    <div class="table-responsive">
+                        <table id="ternakTable">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Nama</th>
+                                    <th>Jenis</th>
+                                    <th>Ras</th>
+                                    <th>Usia</th>
+                                    <th>Bobot</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ternakBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Reproduksi -->
+                <div id="reproduksiTab" class="tab-content">
+                    <div style="margin: 15px; display: flex; gap: 10px; margin-bottom: 15px;">
+                        <select id="filterTernakReproduski" onchange="filterReproduski()" style="flex: 1; padding: 10px; border: 1px solid #D0D0D0; border-radius: 8px; outline: none;">
+                            <option value="">-- Semua Ternak --</option>
+                        </select>
+                        <button class="btn-primary" onclick="openReprodukkiModal()">
+                            <i class="fas fa-plus"></i> Tambah
+                        </button>
+                    </div>
+                    <div id="reproduksiList" style="margin: 15px;"></div>
+                </div>
+
+                <!-- Tab 3: Riwayat -->
+                <div id="riwayatTab" class="tab-content">
+                    <div style="margin: 15px; display: flex; gap: 10px; margin-bottom: 15px;">
+                        <select id="filterTernakRiwayat" onchange="filterRiwayat()" style="flex: 1; padding: 10px; border: 1px solid #D0D0D0; border-radius: 8px; outline: none;">
+                            <option value="">-- Semua Ternak --</option>
+                        </select>
+                    </div>
+                    <div id="riwayatContainer" style="margin: 15px;"></div>
+                    <div style="margin: 15px;">
+                        <h4 style="color: var(--primary-blue); margin-bottom: 12px;">📊 Grafik Bobot</h4>
+                        <div style="background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                            <canvas id="bobtChart" style="max-height: 300px;"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <nav class="bottom-nav">
+                    <a href="index.html" class="nav-item">
+                        <i class="fas fa-home"></i>
+                        <p>Beranda</p>
+                    </a>
+                    <div class="nav-item-spacer"></div>
+                    <a href="laporan.html" class="nav-item">
+                        <i class="fas fa-chart-line"></i>
+                        <p>Laporan</p>
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah/Edit Ternak -->
+    <div id="ternakModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Tambah Ternak Baru</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="ternakForm" onsubmit="saveTernak(event)">
+                <div class="form-group">
+                    <label>Nama Ternak</label>
+                    <input type="text" id="nama" placeholder="Contoh: Sapi Perah #1" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Jenis</label>
+                        <select id="jenis" required>
+                            <option value="">Pilih Jenis</option>
+                            <option value="Sapi Perah">Sapi Perah</option>
+                            <option value="Sapi Daging">Sapi Daging</option>
+                            <option value="Kambing Perah">Kambing Perah</option>
+                            <option value="Kambing Daging">Kambing Daging</option>
+                            <option value="Domba Wol">Domba Wol</option>
+                            <option value="Domba Daging">Domba Daging</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Ras/Breed</label>
+                        <input type="text" id="ras" placeholder="Contoh: Jersey, Holstein, Etawah" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Jenis Kelamin</label>
+                        <select id="jenis_kelamin" required>
+                            <option value="">Pilih</option>
+                            <option value="Betina">Betina</option>
+                            <option value="Jantan">Jantan</option>
+                        </select>
+                    <div class="form-group">
+                        <label>Ras/Breed</label>
+                        <input type="text" id="ras" placeholder="Contoh: Jersey, Etawah, Wool">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Usia</label>
+                        <input type="text" id="usia" placeholder="Contoh: 2 Tahun" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Bobot (kg)</label>
+                        <input type="number" id="bobot" placeholder="500" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Lokasi</label>
+                        <input type="text" id="lokasi" placeholder="Kandang A" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="status" required>
+                        <option value="Sehat">Sehat</option>
+                        <option value="Sakit">Sakit</option>
+                        <option value="Pemulihan">Pemulihan</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal()">Batal</button>
+                    <button type="submit" class="btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    <!-- Modal Tambah/Edit Reproduksi -->
+    <div id="reprodukskiModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Tambah Data Reproduksi</h3>
+                <button class="modal-close" onclick="closeReprodukkiModal()">&times;</button>
+            </div>
+            <form id="reprodukskiForm" onsubmit="saveReprodukksi(event)">
+                <div class="form-group">
+                    <label>Ternak</label>
+                    <select id="reprodukski_ternakId" required>
+                        <option value="">-- Pilih Ternak --</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tanggal Kawin</label>
+                        <input type="date" id="reprodukski_tanggalKawin" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Status Reproduksi</label>
+                        <select id="reprodukski_status" required>
+                            <option value="Siap Kawin">Siap Kawin</option>
+                            <option value="Hamil">Hamil</option>
+                            <option value="Menyusui">Menyusui</option>
+                            <option value="Dalam Observasi">Dalam Observasi</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Jumlah Anak</label>
+                        <input type="number" id="reprodukski_jumlahAnak" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Jenis Kelamin Anak</label>
+                        <select id="reprodukski_jenisKelamin">
+                            <option value="Betina">Betina</option>
+                            <option value="Jantan">Jantan</option>
+                            <option value="Campur">Campur</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Hasil Kawin</label>
+                    <select id="reprodukski_hasil">
+                        <option value="Berhasil">Berhasil</option>
+                        <option value="Gagal">Gagal</option>
+                        <option value="Proses">Proses</option>
+                        <option value="Dalam Observasi">Dalam Observasi</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeReprodukkiModal()">Batal</button>
+                    <button type="submit" class="btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="charts.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let editingId = null;
+
+        function loadTernak() {
+            const data = app.getData();
+            const tbody = document.getElementById('ternakBody');
+            tbody.innerHTML = '';
+
+            // Load ternak filter dropdowns
+            const filterReproduski = document.getElementById('filterTernakReproduski');
+            const filterRiwayat = document.getElementById('filterTernakRiwayat');
+            const reprodukskiSelect = document.getElementById('reprodukski_ternakId');
+            
+            filterReproduski.innerHTML = '<option value="">-- Semua Ternak --</option>';
+            filterRiwayat.innerHTML = '<option value="">-- Semua Ternak --</option>';
+            reprodukskiSelect.innerHTML = '<option value="">-- Pilih Ternak --</option>';
+
+            (data.ternak || []).forEach((ternak, index) => {
+                const row = `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${ternak.nama}</td>
+                        <td>${ternak.jenis}</td>
+                        <td>${ternak.ras || '-'}</td>
+                        <td>${ternak.usia}</td>
+                        <td>${ternak.bobot}</td>
+                        <td><span class="status-badge status-${ternak.status.toLowerCase()}">${ternak.status}</span></td>
+                        <td>
+                            <button class="btn-small" onclick="editTernak(${ternak.id})"><i class="fas fa-edit"></i></button>
+                            <button class="btn-small btn-danger" onclick="deleteTernak(${ternak.id})"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+
+                // Add to dropdowns
+                filterReproduski.innerHTML += `<option value="${ternak.id}">${ternak.nama}</option>`;
+                filterRiwayat.innerHTML += `<option value="${ternak.id}">${ternak.nama}</option>`;
+                reprodukskiSelect.innerHTML += `<option value="${ternak.id}">${ternak.nama}</option>`;
+            });
+        }
+
+        // Tab switching
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tab + 'Tab').classList.add('active');
+            event.target.classList.add('active');
+            
+            // Load specific data
+            if (tab === 'reproduksi') loadReproduski();
+            if (tab === 'riwayat') loadRiwayat();
+        }
+
+        // Reproduksi functions
+        function openReprodukkiModal() {
+            document.getElementById('reprodukskiForm').reset();
+            document.getElementById('reprodukskiModal').style.display = 'flex';
+        }
+
+        function closeReprodukkiModal() {
+            document.getElementById('reprodukskiModal').style.display = 'none';
+        }
+
+        function loadReproduski() {
+            const data = app.getData();
+            const reproduksiList = document.getElementById('reproduksiList');
+            reproduksiList.innerHTML = '';
+
+            const reproduksi = data.reproduksi || [];
+            
+            if (reproduksi.length === 0) {
+                reproduksiList.innerHTML = '<p style="color: #999; text-align: center; padding: 20px;">Belum ada data reproduksi</p>';
+                return;
+            }
+
+            reproduksi.forEach(r => {
+                const ternak = (data.ternak || []).find(t => t.id === r.ternakId);
+                const ternakName = ternak ? ternak.nama : 'Unknown';
+                
+                const html = `
+                    <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid #5B8FDE; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                        <p style="margin: 0; font-weight: 600; font-size: 14px; color: #2E5090;">👶 ${ternakName}</p>
+                        <p style="margin: 8px 0 0 0; font-size: 13px; color: #666;">
+                            Status: <strong>${r.statusReproduski}</strong> | Tanggal Kawin: ${formatDate(r.tanggalKawin)}
+                        </p>
+                        <p style="margin: 5px 0 0 0; font-size: 13px; color: #666;">
+                            Hasil: ${r.hasil_kawin} | Anak: ${r.jumlahAnak} (${r.jenisKelamin})
+                        </p>
+                        ${r.tanggalLahir ? `<p style="margin: 5px 0 0 0; font-size: 13px; color: #666;">Tanggal Lahir: ${formatDate(r.tanggalLahir)}</p>` : ''}
+                    </div>
+                `;
+                reproduksiList.innerHTML += html;
+            });
+        }
+
+        function filterReproduski() {
+            const ternakId = document.getElementById('filterTernakReproduski').value;
+            const data = app.getData();
+            const reproduksiList = document.getElementById('reproduksiList');
+            reproduksiList.innerHTML = '';
+
+            let filtered = data.reproduksi || [];
+            if (ternakId) {
+                filtered = filtered.filter(r => r.ternakId === parseInt(ternakId));
+            }
+
+            if (filtered.length === 0) {
+                reproduksiList.innerHTML = '<p style="color: #999; text-align: center; padding: 20px;">Tidak ada data</p>';
+                return;
+            }
+
+            filtered.forEach(r => {
+                const ternak = (data.ternak || []).find(t => t.id === r.ternakId);
+                const ternakName = ternak ? ternak.nama : 'Unknown';
+                
+                const html = `
+                    <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid #5B8FDE; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                        <p style="margin: 0; font-weight: 600; font-size: 14px; color: #2E5090;">👶 ${ternakName}</p>
+                        <p style="margin: 8px 0 0 0; font-size: 13px; color: #666;">
+                            Status: <strong>${r.statusReproduski}</strong> | Tanggal Kawin: ${formatDate(r.tanggalKawin)}
+                        </p>
+                        <p style="margin: 5px 0 0 0; font-size: 13px; color: #666;">
+                            Hasil: ${r.hasil_kawin} | Anak: ${r.jumlahAnak} (${r.jenisKelamin})
+                        </p>
+                    </div>
+                `;
+                reproduksiList.innerHTML += html;
+            });
+        }
+
+        function saveReprodukksi(event) {
+            event.preventDefault();
+            
+            const reprodukskiData = {
+                ternakId: parseInt(document.getElementById('reprodukski_ternakId').value),
+                tanggalKawin: document.getElementById('reprodukski_tanggalKawin').value,
+                statusReproduski: document.getElementById('reprodukski_status').value,
+                jumlahAnak: parseInt(document.getElementById('reprodukski_jumlahAnak').value) || 0,
+                jenisKelamin: document.getElementById('reprodukski_jenisKelamin').value,
+                hasil_kawin: document.getElementById('reprodukski_hasil').value,
+                tanggalLahir: null
+            };
+
+            app.addReproduktion(reprodukskiData.ternakId, reprodukskiData);
+            closeReprodukkiModal();
+            loadReproduski();
+        }
+
+        // Riwayat functions
+        function loadRiwayat() {
+            const data = app.getData();
+            const riwayatContainer = document.getElementById('riwayatContainer');
+            const riwayatBobot = data.riwayat_bobot || [];
+
+            if (riwayatBobot.length > 0) {
+                createBobtChart('bobtChart', riwayatBobot);
+                
+                riwayatContainer.innerHTML = '';
+                riwayatBobot.slice(-10).reverse().forEach(r => {
+                    const ternak = (data.ternak || []).find(t => t.id === r.ternakId);
+                    const html = `
+                        <div style="background: white; padding: 10px; border-radius: 8px; margin-bottom: 8px; border-left: 3px solid #87CEEB; font-size: 12px;">
+                            <strong>${ternak ? ternak.nama : 'Unknown'}</strong> • ${formatDate(r.tanggal)} → ${r.bobot_kg} kg
+                        </div>
+                    `;
+                    riwayatContainer.innerHTML += html;
+                });
+            } else {
+                riwayatContainer.innerHTML = '<p style="color: #999; text-align: center; padding: 20px;">Belum ada data riwayat bobot</p>';
+            }
+        }
+
+        function filterRiwayat() {
+            const ternakId = document.getElementById('filterTernakRiwayat').value;
+            const data = app.getData();
+            const riwayatContainer = document.getElementById('riwayatContainer');
+            let riwayatBobot = data.riwayat_bobot || [];
+
+            if (ternakId) {
+                riwayatBobot = riwayatBobot.filter(r => r.ternakId === parseInt(ternakId));
+            }
+
+            if (riwayatBobot.length > 0) {
+                createBobtChart('bobtChart', riwayatBobot);
+
+                riwayatContainer.innerHTML = '';
+                riwayatBobot.slice(-10).reverse().forEach(r => {
+                    const ternak = (data.ternak || []).find(t => t.id === r.ternakId);
+                    const html = `
+                        <div style="background: white; padding: 10px; border-radius: 8px; margin-bottom: 8px; border-left: 3px solid #87CEEB; font-size: 12px;">
+                            <strong>${ternak ? ternak.nama : 'Unknown'}</strong> • ${formatDate(r.tanggal)} → ${r.bobot_kg} kg
+                        </div>
+                    `;
+                    riwayatContainer.innerHTML += html;
+                });
+            } else {
+                riwayatContainer.innerHTML = '<p style="color: #999; text-align: center; padding: 20px;">Tidak ada data</p>';
+            }
+        }
+
+        function openAddModal() {
+            editingId = null;
+            document.getElementById('modalTitle').textContent = 'Tambah Ternak Baru';
+            document.getElementById('ternakForm').reset();
+            document.getElementById('ternakModal').style.display = 'flex';
+        }
+
+        function editTernak(id) {
+            const ternak = app.getTernakById(id);
+            if (!ternak) return;
+
+            editingId = id;
+            document.getElementById('modalTitle').textContent = 'Edit Ternak';
+            document.getElementById('nama').value = ternak.nama;
+            document.getElementById('jenis').value = ternak.jenis;
+            document.getElementById('ras').value = ternak.ras || '';
+            document.getElementById('jenis_kelamin').value = ternak.jenis_kelamin || '';
+            document.getElementById('usia').value = ternak.usia;
+            document.getElementById('bobot').value = ternak.bobot.replace(' kg', '');
+            document.getElementById('lokasi').value = ternak.lokasi;
+            document.getElementById('status').value = ternak.status;
+            document.getElementById('ternakModal').style.display = 'flex';
+        }
+
+        function saveTernak(event) {
+            event.preventDefault();
+
+            const ternakData = {
+                nama: document.getElementById('nama').value,
+                jenis: document.getElementById('jenis').value,
+                ras: document.getElementById('ras').value,
+                jenis_kelamin: document.getElementById('jenis_kelamin').value,
+                usia: document.getElementById('usia').value,
+                bobot: document.getElementById('bobot').value + ' kg',
+                lokasi: document.getElementById('lokasi').value,
+                status: document.getElementById('status').value
+            };
+
+            if (editingId) {
+                app.updateTernak(editingId, ternakData);
+            } else {
+                app.saveTernak(ternakData);
+            }
+
+            closeModal();
+            loadTernak();
+        }
+
+        function deleteTernak(id) {
+            if (confirm('Yakin ingin menghapus ternak ini?')) {
+                app.deleteTernak(id);
+                loadTernak();
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('ternakModal').style.display = 'none';
+            document.getElementById('ternakForm').reset();
+        }
+
+        function filterTernak() {
+            const input = document.getElementById('searchTernak').value.toLowerCase();
+            const rows = document.querySelectorAll('#ternakBody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(input) ? '' : 'none';
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', loadTernak);
+    </script>
+</body>
+</html>

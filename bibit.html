@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bibit & Genetik - PFH</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="main-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-home"></i> PFH</h2>
+                <button class="sidebar-close" onclick="toggleSidebar()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-link">
+                    <i class="fas fa-home"></i> Beranda
+                </a>
+                <a href="kelola-ternak.html" class="nav-link">
+                    <i class="fas fa-sheep"></i> Kelola Ternak
+                </a>
+                <a href="kesehatan.html" class="nav-link">
+                    <i class="fas fa-heart-pulse"></i> Kesehatan
+                </a>
+                <a href="pakan.html" class="nav-link">
+                    <i class="fas fa-leaf"></i> Pakan & Nutrisi
+                </a>
+                <a href="laporan.html" class="nav-link">
+                    <i class="fas fa-chart-line"></i> Laporan
+                </a>
+                <a href="bibit.html" class="nav-link active">
+                    <i class="fas fa-dna"></i> Bibit & Genetik
+                </a>
+            </nav>
+        </aside>
+
+        <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+        <div class="main-content">
+            <header class="header-desktop">
+                <button class="menu-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1>Bibit & Genetik</h1>
+                <div class="notification">
+                    <i class="fas fa-bell"></i>
+                </div>
+            </header>
+
+            <div class="container page-content">
+                <div class="page-header">
+                    <h2><i class="fas fa-dna"></i> Katalog Bibit Premium</h2>
+                </div>
+
+                <div class="filter-section">
+                    <input type="text" id="searchBibit" placeholder="Cari bibit..." onkeyup="filterBibit()">
+                    <select id="filterJenis" onchange="filterBibit()">
+                        <option value="">Semua Jenis</option>
+                        <option value="Sapi Perah">Sapi Perah</option>
+                        <option value="Kambing Perah">Kambing Perah</option>
+                    </select>
+                </div>
+
+                <div class="bibit-grid" id="bibitGrid"></div>
+
+                <nav class="bottom-nav">
+                    <a href="laporan.html" class="nav-item">
+                        <i class="fas fa-chart-line"></i>
+                        <p>Laporan</p>
+                    </a>
+                    <div class="nav-item-spacer"></div>
+                    <a href="index.html" class="nav-item">
+                        <i class="fas fa-home"></i>
+                        <p>Beranda</p>
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+    <script>
+        function loadBibit() {
+            const data = app.getData();
+            const grid = document.getElementById('bibitGrid');
+            grid.innerHTML = '';
+
+            (data.bibit || []).forEach(b => {
+                const card = `
+                    <div class="bibit-card" data-jenis="${b.jenis}" data-nama="${b.nama.toLowerCase()}">
+                        <div class="bibit-header">
+                            <div class="bibit-quality">${b.kualitas}</div>
+                            <span class="bibit-status">${b.status}</span>
+                        </div>
+                        <div class="bibit-body">
+                            <h4>${b.nama}</h4>
+                            <p class="bibit-jenis">${b.jenis}</p>
+                            <div class="bibit-info">
+                                <p><i class="fas fa-chart-line"></i> ${b.produktivitas}</p>
+                            </div>
+                            <div class="bibit-price">${formatCurrency(b.harga)}</div>
+                        </div>
+                        <button class="btn-primary-full" onclick="alert('Hubungi supplier untuk pemesanan')">
+                            <i class="fas fa-shopping-cart"></i> Pesan
+                        </button>
+                    </div>
+                `;
+                grid.innerHTML += card;
+            });
+        }
+
+        function filterBibit() {
+            const search = document.getElementById('searchBibit').value.toLowerCase();
+            const filterJenis = document.getElementById('filterJenis').value;
+
+            document.querySelectorAll('.bibit-card').forEach(card => {
+                const nama = card.dataset.nama;
+                const jenis = card.dataset.jenis;
+
+                const matchSearch = nama.includes(search);
+                const matchJenis = !filterJenis || jenis === filterJenis;
+
+                card.style.display = (matchSearch && matchJenis) ? '' : 'none';
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', loadBibit);
+    </script>
+</body>
+</html>

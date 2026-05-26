@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan - PFH</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="main-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-home"></i> PFH</h2>
+                <button class="sidebar-close" onclick="toggleSidebar()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-link">
+                    <i class="fas fa-home"></i> Beranda
+                </a>
+                <a href="kelola-ternak.html" class="nav-link">
+                    <i class="fas fa-sheep"></i> Kelola Ternak
+                </a>
+                <a href="kesehatan.html" class="nav-link">
+                    <i class="fas fa-heart-pulse"></i> Kesehatan
+                </a>
+                <a href="pakan.html" class="nav-link">
+                    <i class="fas fa-leaf"></i> Pakan & Nutrisi
+                </a>
+                <a href="laporan.html" class="nav-link active">
+                    <i class="fas fa-chart-line"></i> Laporan
+                </a>
+            </nav>
+        </aside>
+
+        <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+        <div class="main-content">
+            <header class="header-desktop">
+                <button class="menu-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1>Laporan Usaha</h1>
+                <div class="notification">
+                    <i class="fas fa-bell"></i>
+                </div>
+            </header>
+
+            <div class="container page-content">
+                <div class="page-header">
+                    <h2><i class="fas fa-chart-line"></i> Dashboard Analytics</h2>
+                    <div class="export-buttons">
+                        <button onclick="exportTernakToPDF()" class="btn btn-primary" title="Export ke PDF">
+                            <i class="fas fa-file-pdf"></i> PDF
+                        </button>
+                        <button onclick="exportTernakToCSV()" class="btn btn-primary" title="Export ke CSV">
+                            <i class="fas fa-file-csv"></i> CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>Total Ternak</h3>
+                            <i class="fas fa-sheep"></i>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-value" id="totalTernak">0</p>
+                            <p class="card-label">Ternak Terdaftar</p>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>Kesehatan</h3>
+                            <i class="fas fa-heart-pulse"></i>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-value" id="ternakSehat">0</p>
+                            <p class="card-label">Ternak Sehat</p>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>Biaya Pakan</h3>
+                            <i class="fas fa-leaf"></i>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-value" id="biayaPakan">Rp 0</p>
+                            <p class="card-label">Nilai Stok Pakan</p>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>Vaksinasi</h3>
+                            <i class="fas fa-syringe"></i>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-value" id="vaksinSelesai">0</p>
+                            <p class="card-label">Vaksin Selesai</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <h3>Ringkasan per Jenis Ternak</h3>
+                    <div class="section-actions">
+                        <button onclick="exportTernakToPDF()" class="btn btn-small">
+                            <i class="fas fa-file-pdf"></i> Export PDF
+                        </button>
+                    </div>
+                    <div id="ringkasanJenis"></div>
+                </div>
+
+                <div class="report-section">
+                    <h3>Ringkasan Vaksinasi</h3>
+                    <div class="section-actions">
+                        <button onclick="exportKesehatanToPDF()" class="btn btn-small">
+                            <i class="fas fa-file-pdf"></i> Export PDF
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Jenis Vaksin</th>
+                                    <th>Terjadwal</th>
+                                    <th>Selesai</th>
+                                    <th>Pending</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vaksinSummary"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <nav class="bottom-nav">
+                    <a href="pakan.html" class="nav-item">
+                        <i class="fas fa-leaf"></i>
+                        <p>Pakan</p>
+                    </a>
+                    <div class="nav-item-spacer"></div>
+
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="charts.js"></script>
+    <script src="script.js"></script>
+    <script src="export.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        function loadLaporan() {
+            const data = app.getData();
+            
+            // Dashboard Stats
+            document.getElementById('totalTernak').textContent = (data.ternak || []).length;
+            
+            const ternakSehat = (data.ternak || []).filter(t => t.status === 'Sehat').length;
+            document.getElementById('ternakSehat').textContent = ternakSehat;
+
+            const stats = app.getPakanStats();
+            document.getElementById('biayaPakan').textContent = formatCurrency(stats.nilaiTotal);
+
+            const vaksinSelesai = (data.kesehatan || []).filter(k => k.status === 'Selesai' && k.jenis.includes('Vaksin')).length;
+            document.getElementById('vaksinSelesai').textContent = vaksinSelesai;
+
+            // Ringkasan per Jenis Ternak
+            const ringkasanDiv = document.getElementById('ringkasanJenis');
+            ringkasanDiv.innerHTML = '';
+            
+            const jenisTernak = {};
+            (data.ternak || []).forEach(t => {
+                if (!jenisTernak[t.jenis]) {
+                    jenisTernak[t.jenis] = { count: 0, sehat: 0 };
+                }
+                jenisTernak[t.jenis].count++;
+                if (t.status === 'Sehat') {
+                    jenisTernak[t.jenis].sehat++;
+                }
+            });
+
+            Object.entries(jenisTernak).forEach(([jenis, info]) => {
+                const card = `
+                    <div class="mini-card">
+                        <p class="mini-card-label">${jenis}</p>
+                        <p class="mini-card-value">${info.count} ternak</p>
+                        <p class="mini-card-info">Sehat: ${info.sehat}/${info.count}</p>
+                    </div>
+                `;
+                ringkasanDiv.innerHTML += card;
+            });
+
+            // Vaksinasi Summary
+            const vaksinSummaryDiv = document.getElementById('vaksinSummary');
+            vaksinSummaryDiv.innerHTML = '';
+            
+            const vaksinCount = {};
+            (data.kesehatan || []).filter(k => k.jenis.includes('Vaksin')).forEach(k => {
+                if (!vaksinCount[k.jenis]) {
+                    vaksinCount[k.jenis] = { terjadwal: 0, selesai: 0, pending: 0 };
+                }
+                vaksinCount[k.jenis][k.status.toLowerCase()] = (vaksinCount[k.jenis][k.status.toLowerCase()] || 0) + 1;
+            });
+
+            Object.entries(vaksinCount).forEach(([vaksin, counts]) => {
+                const row = `
+                    <tr>
+                        <td>${vaksin}</td>
+                        <td>${counts.terjadwal || 0}</td>
+                        <td>${counts.selesai || 0}</td>
+                        <td>${counts.pending || 0}</td>
+                    </tr>
+                `;
+                vaksinSummaryDiv.innerHTML += row;
+            });
+
+            if (vaksinSummaryDiv.innerHTML === '') {
+                vaksinSummaryDiv.innerHTML = '<tr><td colspan="4" style="text-align:center; color: #999;">Belum ada data vaksinasi</td></tr>';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadLaporan);
+    </script>
+</body>
+</html>

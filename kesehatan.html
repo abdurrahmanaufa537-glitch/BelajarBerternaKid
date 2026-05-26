@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kesehatan - PFH</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="main-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-home"></i> PFH</h2>
+                <button class="sidebar-close" onclick="toggleSidebar()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-link">
+                    <i class="fas fa-home"></i> Beranda
+                </a>
+                <a href="kelola-ternak.html" class="nav-link">
+                    <i class="fas fa-sheep"></i> Kelola Ternak
+                </a>
+                <a href="kesehatan.html" class="nav-link active">
+                    <i class="fas fa-heart-pulse"></i> Kesehatan
+                </a>
+                <a href="pakan.html" class="nav-link">
+                    <i class="fas fa-leaf"></i> Pakan & Nutrisi
+                </a>
+                <a href="laporan.html" class="nav-link">
+                    <i class="fas fa-chart-line"></i> Laporan
+                </a>
+            </nav>
+        </aside>
+
+        <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+        <div class="main-content">
+            <header class="header-desktop">
+                <button class="menu-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1>Kesehatan Ternak</h1>
+                <div class="notification">
+                    <i class="fas fa-bell"></i>
+                </div>
+            </header>
+
+            <div class="container page-content">
+                <div class="page-header">
+                    <h2><i class="fas fa-heart-pulse"></i> Kesehatan Ternak</h2>
+                    <button class="btn-primary" onclick="openAddModal()">
+                        <i class="fas fa-plus"></i> Tambah Record
+                    </button>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab-button active" onclick="switchTab('vaksin')">Vaksinasi</button>
+                    <button class="tab-button" onclick="switchTab('riwayat')">Riwayat</button>
+                </div>
+
+                <div id="vaksinTab" class="tab-content active">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Ternak</th>
+                                    <th>Jenis Ternak</th>
+                                    <th>Jenis Vaksin</th>
+                                    <th>Tanggal</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vaksinBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="riwayatTab" class="tab-content">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Ternak</th>
+                                    <th>Jenis Ternak</th>
+                                    <th>Tanggal</th>
+                                    <th>Jenis</th>
+                                    <th>Status</th>
+                                    <th>Catatan</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="riwayatBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <nav class="bottom-nav">
+                    <a href="index.html" class="nav-item">
+                        <i class="fas fa-home"></i>
+                        <p>Beranda</p>
+                    </a>
+                    <div class="nav-item-spacer"></div>
+                    <a href="pakan.html" class="nav-item">
+                        <i class="fas fa-leaf"></i>
+                        <p>Pakan</p>
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Kesehatan -->
+    <div id="kesehatanModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Tambah Record Kesehatan</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="kesehatanForm" onsubmit="saveKesehatan(event)">
+                <div class="form-group">
+                    <label>Pilih Ternak</label>
+                    <select id="ternakSelect" required>
+                        <option value="">-- Pilih Ternak --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Tanggal</label>
+                    <input type="date" id="tanggal" required>
+                </div>
+                <div class="form-group">
+                    <label>Jenis Vaksin/Perawatan</label>
+                    <input type="text" id="jenis" placeholder="Contoh: Vaksin FMD, Pemeriksaan Rutin" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="status" required>
+                            <option value="Selesai">Selesai</option>
+                            <option value="Terjadwal">Terjadwal</option>
+                            <option value="Pending">Pending</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Dokter/Petugas</label>
+                        <input type="text" id="dokter" placeholder="Nama dokter" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Catatan</label>
+                    <textarea id="catatan" placeholder="Catatan tambahan" rows="3"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal()">Batal</button>
+                    <button type="submit" class="btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+    <script>
+        function loadKesehatan() {
+            const data = app.getData();
+            const vaksinBody = document.getElementById('vaksinBody');
+            const riwayatBody = document.getElementById('riwayatBody');
+            vaksinBody.innerHTML = '';
+            riwayatBody.innerHTML = '';
+
+            (data.kesehatan || []).forEach((k, idx) => {
+                const ternak = data.ternak.find(t => t.id === k.ternakId);
+                
+                // Riwayat tab
+                const riwayatRow = `
+                    <tr>
+                        <td>${ternak ? ternak.nama : '-'}</td>
+                        <td>${ternak ? ternak.jenis : '-'}</td>
+                        <td>${formatDate(k.tanggal)}</td>
+                        <td>${k.jenis}</td>
+                        <td><span class="status-badge status-${k.status.toLowerCase()}">${k.status}</span></td>
+                        <td>${k.catatan || '-'}</td>
+                        <td>
+                            <button class="btn-small" onclick="deleteKesehatan(${idx})" title="Hapus"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+                riwayatBody.innerHTML += riwayatRow;
+
+                // Vaksin tab - hanya jika jenis includes Vaksin
+                if (k.jenis.toLowerCase().includes('vaksin')) {
+                    const vaksinRow = `
+                        <tr>
+                            <td>${ternak ? ternak.nama : '-'}</td>
+                            <td>${ternak ? ternak.jenis : '-'}</td>
+                            <td>${k.jenis}</td>
+                            <td>${formatDate(k.tanggal)}</td>
+                            <td><span class="status-badge status-${k.status.toLowerCase()}">${k.status}</span></td>
+                            <td>
+                                <button class="btn-small" onclick="deleteKesehatan(${idx})" title="Hapus"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                    vaksinBody.innerHTML += vaksinRow;
+                }
+            });
+        }
+
+        function loadTernakSelect() {
+            const data = app.getData();
+            const select = document.getElementById('ternakSelect');
+            select.innerHTML = '<option value="">-- Pilih Ternak --</option>';
+
+            (data.ternak || []).forEach(t => {
+                const option = document.createElement('option');
+                option.value = t.id;
+                option.textContent = t.nama;
+                select.appendChild(option);
+            });
+        }
+
+        function openAddModal() {
+            loadTernakSelect();
+            document.getElementById('kesehatanForm').reset();
+            document.getElementById('kesehatanModal').style.display = 'flex';
+        }
+
+        function saveKesehatan(event) {
+            event.preventDefault();
+
+            const kesehatanData = {
+                ternakId: parseInt(document.getElementById('ternakSelect').value),
+                tanggal: document.getElementById('tanggal').value,
+                jenis: document.getElementById('jenis').value,
+                status: document.getElementById('status').value,
+                dokter: document.getElementById('dokter').value,
+                catatan: document.getElementById('catatan').value
+            };
+
+            app.addKesehatan(kesehatanData);
+            closeModal();
+            loadKesehatan();
+        }
+
+        function deleteKesehatan(index) {
+            if (confirm('Yakin ingin menghapus data kesehatan ini?')) {
+                const data = app.getData();
+                if (data.kesehatan && data.kesehatan[index]) {
+                    data.kesehatan.splice(index, 1);
+                    localStorage.setItem('ternak_data', JSON.stringify(data));
+                    loadKesehatan();
+                }
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('kesehatanModal').style.display = 'none';
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+
+            document.getElementById(tab + 'Tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        document.addEventListener('DOMContentLoaded', loadKesehatan);
+    </script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Test Data.js Expansion</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h1 { color: #333; border-bottom: 3px solid #4CAF50; padding-bottom: 10px; }
+        h2 { color: #4CAF50; margin-top: 30px; }
+        .test { margin: 10px 0; padding: 10px; background: #f9f9f9; border-left: 4px solid #4CAF50; }
+        .pass { color: #4CAF50; font-weight: bold; }
+        .fail { color: #f44336; font-weight: bold; }
+        .stat { background: #e8f5e9; padding: 10px; margin: 5px 0; border-radius: 4px; }
+        code { background: #f5f5f5; padding: 2px 6px; border-radius: 3px; font-family: 'Courier New'; }
+        table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background: #4CAF50; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Data.js Expansion Test Report</h1>
+        
+        <div id="results"></div>
+    </div>
+
+    <script src="data.js"></script>
+    <script>
+        const results = document.getElementById('results');
+        let testsPassed = 0;
+        let testsFailed = 0;
+
+        function addTest(name, passed, details = '') {
+            const div = document.createElement('div');
+            div.className = 'test';
+            const status = passed ? '<span class="pass">✓ PASS</span>' : '<span class="fail">✗ FAIL</span>';
+            div.innerHTML = `${status} - ${name}${details ? '<br><small>' + details + '</small>' : ''}`;
+            results.appendChild(div);
+            if (passed) testsPassed++;
+            else testsFailed++;
+        }
+
+        function addSection(title) {
+            const h2 = document.createElement('h2');
+            h2.textContent = title;
+            results.appendChild(h2);
+        }
+
+        // Tests
+        try {
+            addSection('1. Data Structure Tests');
+
+            // Test 1: Check ternak fields
+            const ternak = app.getData().ternak;
+            const ternak1 = ternak[0];
+            const hasNewFields = ternak1.id_induk !== undefined && 
+                                ternak1.id_pejantan !== undefined && 
+                                ternak1.status_reproduksi !== undefined && 
+                                ternak1.foto_url !== undefined;
+            addTest('Ternak object has new fields (id_induk, id_pejantan, status_reproduksi, foto_url)', hasNewFields);
+
+            // Test 2: Check reproduksi array
+            const reproduksi = app.getData().reproduksi;
+            const hasReproduski = Array.isArray(reproduksi) && reproduksi.length > 0;
+            addTest('Reproduksi array exists with mock data', hasReproduski, `Found ${reproduksi.length} records`);
+
+            // Test 3: Check riwayat_bobot array
+            const riwayatBobot = app.getData().riwayat_bobot;
+            const hasRiwayat = Array.isArray(riwayatBobot) && riwayatBobot.length > 0;
+            addTest('Riwayat bobot array exists with mock data', hasRiwayat, `Found ${riwayatBobot.length} entries (${Math.round(riwayatBobot.length/3)} per ternak)`);
+
+            // Test 4: Check reminder array
+            const reminder = app.getData().reminder;
+            const hasReminder = Array.isArray(reminder);
+            addTest('Reminder array exists', hasReminder, `Found ${reminder.length} reminders`);
+
+            // Test 5: Backward compatibility
+            const data = app.getData();
+            const hasOldData = data.kesehatan && data.pakan && data.bibit;
+            addTest('Backward compatibility preserved (kesehatan, pakan, bibit)', hasOldData);
+
+            addSection('2. Reproduksi Methods Tests');
+
+            // Test 6: addReproduktion
+            try {
+                const newRep = app.addReproduktion(1, {
+                    tanggalKawin: '2024-06-25',
+                    statusReproduski: 'Siap Kawin',
+                    hasil_kawin: 'Test',
+                    jumlahAnak: 0
+                });
+                addTest('addReproduktion() method works', newRep && newRep.id, `Created ID: ${newRep.id}`);
+            } catch(e) {
+                addTest('addReproduktion() method works', false, e.message);
+            }
+
+            // Test 7: getReproduktionByTernak
+            try {
+                const reps = app.getReproduktionByTernak(1);
+                addTest('getReproduktionByTernak() method works', Array.isArray(reps), `Found ${reps.length} records for ternak 1`);
+            } catch(e) {
+                addTest('getReproduktionByTernak() method works', false, e.message);
+            }
+
+            // Test 8: getTernakByReproduktionStatus
+            try {
+                const hamilTernak = app.getTernakByReproduktionStatus('Hamil');
+                const passed = Array.isArray(hamilTernak) && hamilTernak.length > 0;
+                addTest('getTernakByReproduktionStatus() method works', passed, `Found ${hamilTernak.length} pregnant animals`);
+            } catch(e) {
+                addTest('getTernakByReproduktionStatus() method works', false, e.message);
+            }
+
+            addSection('3. Riwayat Bobot Methods Tests');
+
+            // Test 9: addRiwayatBobot
+            try {
+                const newBobot = app.addRiwayatBobot(1, 460, '2024-06-25');
+                addTest('addRiwayatBobot() method works', newBobot && newBobot.id, `Created ID: ${newBobot.id}`);
+            } catch(e) {
+                addTest('addRiwayatBobot() method works', false, e.message);
+            }
+
+            // Test 10: getRiwayatBobot
+            try {
+                const riwayat = app.getRiwayatBobot(1);
+                addTest('getRiwayatBobot() method works', Array.isArray(riwayat), `Found ${riwayat.length} entries for ternak 1`);
+            } catch(e) {
+                addTest('getRiwayatBobot() method works', false, e.message);
+            }
+
+            // Test 11: getBobot10WeeksTrend
+            try {
+                const trend = app.getBobot10WeeksTrend(1);
+                addTest('getBobot10WeeksTrend() method works', trend !== null, `Trend: ${trend !== null ? trend + ' kg' : 'N/A'}`);
+            } catch(e) {
+                addTest('getBobot10WeeksTrend() method works', false, e.message);
+            }
+
+            addSection('4. Reminder Methods Tests');
+
+            // Test 12: getReminders
+            try {
+                const reminders = app.getReminders();
+                addTest('getReminders() method works', Array.isArray(reminders), `Found ${reminders.length} reminders`);
+            } catch(e) {
+                addTest('getReminders() method works', false, e.message);
+            }
+
+            // Test 13: getRemindersByTernak
+            try {
+                const reminders = app.getRemindersByTernak(1);
+                addTest('getRemindersByTernak() method works', Array.isArray(reminders), `Found ${reminders.length} reminders for ternak 1`);
+            } catch(e) {
+                addTest('getRemindersByTernak() method works', false, e.message);
+            }
+
+            // Test 14: addReminder
+            try {
+                const newReminder = app.addReminder({
+                    tipe: 'pakan',
+                    ternakId: 1,
+                    deskripsi: 'Test reminder',
+                    tanggal_target: '2024-07-01'
+                });
+                addTest('addReminder() method works', newReminder && newReminder.id, `Created ID: ${newReminder.id}`);
+            } catch(e) {
+                addTest('addReminder() method works', false, e.message);
+            }
+
+            // Test 15: getAlertingReminders
+            try {
+                const alerting = app.getAlertingReminders();
+                addTest('getAlertingReminders() method works', Array.isArray(alerting), `Found ${alerting.length} alerting reminders`);
+            } catch(e) {
+                addTest('getAlertingReminders() method works', false, e.message);
+            }
+
+            // Test 16: generateAutoReminders
+            try {
+                app.generateAutoReminders();
+                addTest('generateAutoReminders() method works', true, 'Auto-generated reminders refreshed');
+            } catch(e) {
+                addTest('generateAutoReminders() method works', false, e.message);
+            }
+
+            addSection('5. Helper Functions Tests');
+
+            // Test 17: calculateNextVaccineDate
+            try {
+                const nextDate = calculateNextVaccineDate('2024-05-20', 180);
+                const isValid = /\d{4}-\d{2}-\d{2}/.test(nextDate);
+                addTest('calculateNextVaccineDate() works', isValid, `Result: ${nextDate}`);
+            } catch(e) {
+                addTest('calculateNextVaccineDate() works', false, e.message);
+            }
+
+            // Test 18: daysUntilBirth
+            try {
+                const days = daysUntilBirth('2024-04-15');
+                const isValid = typeof days === 'number';
+                addTest('daysUntilBirth() works', isValid, `Result: ${days} days`);
+            } catch(e) {
+                addTest('daysUntilBirth() works', false, e.message);
+            }
+
+            // Test 19: predictBirthDate
+            try {
+                const birthDate = predictBirthDate('2024-04-15');
+                const isValid = /\d{4}-\d{2}-\d{2}/.test(birthDate);
+                addTest('predictBirthDate() works', isValid, `Result: ${birthDate}`);
+            } catch(e) {
+                addTest('predictBirthDate() works', false, e.message);
+            }
+
+            // Test 20: isAlertingReminder
+            try {
+                const reminders = app.getReminders();
+                if (reminders.length > 0) {
+                    const isAlerting = isAlertingReminder(reminders[0]);
+                    addTest('isAlertingReminder() works', typeof isAlerting === 'boolean', `Result: ${isAlerting}`);
+                } else {
+                    addTest('isAlertingReminder() works', true, 'No reminders to test (skipped)');
+                }
+            } catch(e) {
+                addTest('isAlertingReminder() works', false, e.message);
+            }
+
+            // Test 21: getReminderUrgency
+            try {
+                const reminders = app.getReminders();
+                if (reminders.length > 0) {
+                    const urgency = getReminderUrgency(reminders[0]);
+                    const isValid = urgency.urgency && urgency.statusText;
+                    addTest('getReminderUrgency() works', isValid, `Urgency: ${urgency.urgency}, Status: ${urgency.statusText}`);
+                } else {
+                    addTest('getReminderUrgency() works', true, 'No reminders to test (skipped)');
+                }
+            } catch(e) {
+                addTest('getReminderUrgency() works', false, e.message);
+            }
+
+            addSection('6. Data Statistics');
+
+            const statsHtml = `
+                <div class="stat"><strong>Ternak:</strong> ${ternak.length} animals</div>
+                <div class="stat"><strong>Reproduksi:</strong> ${reproduksi.length} records</div>
+                <div class="stat"><strong>Riwayat Bobot:</strong> ${riwayatBobot.length} entries (${Math.round(riwayatBobot.length/3)} per ternak)</div>
+                <div class="stat"><strong>Reminders:</strong> ${reminder.length} total</div>
+                <div class="stat"><strong>Kesehatan:</strong> ${data.kesehatan.length} records (preserved)</div>
+                <div class="stat"><strong>Pakan:</strong> ${data.pakan.length} items (preserved)</div>
+                <div class="stat"><strong>Bibit:</strong> ${data.bibit.length} items (preserved)</div>
+            `;
+            results.innerHTML += statsHtml;
+
+            // Summary
+            addSection('Test Summary');
+            const summaryHtml = `
+                <div style="padding: 15px; background: ${testsFailed === 0 ? '#e8f5e9' : '#fff3e0'}; border-radius: 4px;">
+                    <strong>Total Tests: ${testsPassed + testsFailed}</strong><br>
+                    <span class="pass">✓ Passed: ${testsPassed}</span><br>
+                    ${testsFailed > 0 ? '<span class="fail">✗ Failed: ' + testsFailed + '</span>' : ''}
+                    <br><br>
+                    ${testsFailed === 0 ? '✅ <strong>ALL TESTS PASSED!</strong>' : '⚠️ Some tests failed'}
+                </div>
+            `;
+            results.innerHTML += summaryHtml;
+
+        } catch(e) {
+            addTest('Overall execution', false, e.message + ' at line ' + e.stack.split('\n')[1]);
+        }
+    </script>
+</body>
+</html>

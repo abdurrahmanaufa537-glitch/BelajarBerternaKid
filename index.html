@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PFH - Platform Pembibitan Ternak</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="main-wrapper">
+        <!-- Sidebar Desktop -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-home"></i> PFH</h2>
+                <button class="sidebar-close" onclick="toggleSidebar()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-link active">
+                    <i class="fas fa-home"></i> Beranda
+                </a>
+                <a href="kelola-ternak.html" class="nav-link">
+                    <i class="fas fa-sheep"></i> Kelola Ternak
+                </a>
+                <a href="kesehatan.html" class="nav-link">
+                    <i class="fas fa-heart-pulse"></i> Kesehatan
+                </a>
+                <a href="pakan.html" class="nav-link">
+                    <i class="fas fa-leaf"></i> Pakan & Nutrisi
+                </a>
+                <a href="laporan.html" class="nav-link">
+                    <i class="fas fa-chart-line"></i> Laporan
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Overlay untuk mobile -->
+        <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header Desktop -->
+            <header class="header-desktop">
+                <button class="menu-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1>PFH - Pembibitan Ternak</h1>
+                <div class="notification">
+                    <i class="fas fa-bell"></i>
+                </div>
+            </header>
+
+            <div class="container">
+                <!-- Header Mobile -->
+                <header class="header">
+                    <div class="header-content">
+                        <div>
+                            <p class="greeting">Selamat Pagi</p>
+                            <p class="username">Peternak Anda</p>
+                        </div>
+                        <div class="notification">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Menu Grid -->
+                <section class="menu-grid">
+                    <a href="kelola-ternak.html" class="menu-item">
+                        <div class="menu-icon">
+                            <i class="fas fa-sheep"></i>
+                        </div>
+                        <p>Kelola Ternak</p>
+                    </a>
+                    <a href="pakan.html" class="menu-item">
+                        <div class="menu-icon">
+                            <i class="fas fa-leaf"></i>
+                        </div>
+                        <p>Pakan & Nutrisi</p>
+                    </a>
+                    <a href="kesehatan.html" class="menu-item">
+                        <div class="menu-icon">
+                            <i class="fas fa-heart-pulse"></i>
+                        </div>
+                        <p>Kesehatan</p>
+                    </a>
+                    <a href="laporan.html" class="menu-item">
+                        <div class="menu-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <p>Laporan Usaha</p>
+                    </a>
+                </section>
+
+                <!-- Dashboard Statistik -->
+                <section class="dashboard-section">
+                    <h2 style="color: var(--primary-blue); margin: 20px 15px 15px 15px; font-size: 18px;">📊 Dashboard Statistik</h2>
+                    
+                    <!-- Stats Cards -->
+                    <div class="stats-grid" style="margin: 0 15px 20px 15px;">
+                        <div class="stat-card" style="background: linear-gradient(135deg, #5B8FDE 0%, #87CEEB 100%);">
+                            <div class="stat-icon"><i class="fas fa-sheep"></i></div>
+                            <div>
+                                <p class="stat-label">Total Ternak</p>
+                                <p class="stat-value" id="totalTernakStat">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #4CAF50 0%, #7CB342 100%);">
+                            <div class="stat-icon"><i class="fas fa-heart"></i></div>
+                            <div>
+                                <p class="stat-label">Ternak Sehat</p>
+                                <p class="stat-value" id="ternakSehatStat">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #FF9E64 0%, #FFB74D 100%);">
+                            <div class="stat-icon"><i class="fas fa-triangle-exclamation"></i></div>
+                            <div>
+                                <p class="stat-label">Membutuhkan Perhatian</p>
+                                <p class="stat-value" id="ternakAlertStat">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reminders -->
+                    <div style="margin: 0 15px 20px 15px;">
+                        <h3 style="color: var(--primary-blue); font-size: 15px; margin-bottom: 12px;">🔔 Reminder Penting</h3>
+                        <div id="reminderContainer" style="display: flex; flex-direction: column; gap: 10px;">
+                            <!-- Reminders akan dimuat di sini -->
+                        </div>
+                    </div>
+
+                    <!-- Charts -->
+                    <div style="margin: 20px 15px;">
+                        <h3 style="color: var(--primary-blue); font-size: 15px; margin-bottom: 12px;">📈 Populasi per Jenis</h3>
+                        <div style="background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                            <canvas id="populationChart" style="max-height: 300px;"></canvas>
+                        </div>
+                    </div>
+
+                    <div style="margin: 20px 15px;">
+                        <h3 style="color: var(--primary-blue); font-size: 15px; margin-bottom: 12px;">❤️ Status Kesehatan</h3>
+                        <div style="background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); max-width: 300px;">
+                            <canvas id="healthChart" style="max-height: 250px;"></canvas>
+                        </div>
+                    </div>
+
+                    <div style="margin: 20px 15px;">
+                        <h3 style="color: var(--primary-blue); font-size: 15px; margin-bottom: 12px;">📊 Trend Populasi 6 Bulan</h3>
+                        <div style="background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                            <canvas id="trendChart" style="max-height: 300px;"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Activity Feed -->
+                    <div style="margin: 20px 15px 20px 15px;">
+                        <h3 style="color: var(--primary-blue); font-size: 15px; margin-bottom: 12px;">🕐 Aktivitas Terbaru</h3>
+                        <div id="activityFeed" style="display: flex; flex-direction: column; gap: 10px;">
+                            <!-- Activities akan dimuat di sini -->
+                        </div>
+                    </div>
+                </section>
+        
+        <!-- Carousel -->
+        <section class="carousel-section">
+            <div class="carousel">
+                <div class="carousel-item active">
+                    <div class="carousel-content">
+                        <div class="carousel-image">
+                            <i class="fas fa-cow"></i>
+                        </div>
+                        <div class="carousel-text">
+                            <h2>PEMBIBITAN TERNAK</h2>
+                            <p>Kualitas bibit terbaik untuk pengembangan usaha ternak Anda dengan transparansi penuh.</p>
+                        </div>
+                    </div>
+                    <button class="cta-button">SELENGKAPNYA</button>
+                </div>
+                <div class="carousel-item">
+                    <div class="carousel-content">
+                        <div class="carousel-image">
+                            <i class="fas fa-dna"></i>
+                        </div>
+                        <div class="carousel-text">
+                            <h2>GENETIK UNGGUL</h2>
+                            <p>Bibit pilihan dengan perawakan ideal dan produktivitas tinggi untuk usaha Anda.</p>
+                        </div>
+                    </div>
+                    <button class="cta-button">SELENGKAPNYA</button>
+                </div>
+                <div class="carousel-item">
+                    <div class="carousel-content">
+                        <div class="carousel-image">
+                            <i class="fas fa-handshake"></i>
+                        </div>
+                        <div class="carousel-text">
+                            <h2>KEMITRAAN TERNAK</h2>
+                            <p>Bergabunglah dengan jaringan peternak profesional untuk pertumbuhan bersama.</p>
+                        </div>
+                    </div>
+                    <button class="cta-button">SELENGKAPNYA</button>
+                </div>
+            </div>
+            <div class="carousel-dots">
+                <span class="dot active" onclick="currentSlide(1)"></span>
+                <span class="dot" onclick="currentSlide(2)"></span>
+                <span class="dot" onclick="currentSlide(3)"></span>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features">
+            <h3>Fitur Unggulan</h3>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <h4>Data Ternak</h4>
+                    <p>Kelola informasi lengkap setiap ternak</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-calendar"></i>
+                    </div>
+                    <h4>Jadwal Perawatan</h4>
+                    <p>Pantau jadwal vaksin & kesehatan</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h4>Analytics</h4>
+                    <p>Laporan produktivitas real-time</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h4>Komunitas</h4>
+                    <p>Berbagi pengalaman dengan peternak</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Call to Action -->
+        <section class="cta-section">
+            <h2>Mulai Kelola Pembibitan Anda Sekarang</h2>
+            <button class="cta-button-large" onclick="alert('Daftar untuk mendapatkan akses penuh!')">DAFTAR GRATIS</button>
+        </section>
+
+                <!-- Bottom Navigation -->
+                <nav class="bottom-nav">
+                    <a href="index.html" class="nav-item active-nav">
+                        <i class="fas fa-home"></i>
+                        <p>Beranda</p>
+                    </a>
+                    <div class="nav-item-spacer"></div>
+                    <a href="kelola-ternak.html" class="nav-item">
+                        <i class="fas fa-user"></i>
+                        <p>Akun</p>
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="charts.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
